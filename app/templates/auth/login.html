@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}登录 - 用例评审系统{% endblock %}
+
+{% block content %}
+<div style="min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 2rem;">
+    <div style="width: 100%; max-width: 420px;">
+        <div style="text-align: center; margin-bottom: 2rem;">
+            <div style="width: 72px; height: 72px; background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); border-radius: 20px; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; font-size: 2rem;">
+                📋
+            </div>
+            <h1 style="font-size: 1.75rem; font-weight: 700; color: var(--gray-900); margin-bottom: 0.5rem;">用例评审系统</h1>
+            <p style="color: var(--gray-500);">请登录您的账号</p>
+        </div>
+        
+        <div class="card">
+            <div class="card-body" style="padding: 2rem;">
+                <form method="POST">
+                    <div class="form-group">
+                        <label class="form-label">用户名</label>
+                        <input type="text" name="username" class="form-control" placeholder="请输入用户名" required autofocus>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">密码</label>
+                        <input type="password" name="password" class="form-control" placeholder="请输入密码" required>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">
+                        登录
+                    </button>
+                </form>
+            </div>
+        </div>
+        
+        <p style="text-align: center; margin-top: 1.5rem; color: var(--gray-500); font-size: 0.85rem;">
+            默认管理员账号: admin / admin123
+        </p>
+    </div>
+</div>
+{% endblock %}
+

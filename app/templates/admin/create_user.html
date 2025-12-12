@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}添加用户 - 用例评审系统{% endblock %}
+
+{% block content %}
+<div class="main-content" style="max-width: 600px;">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">添加用户</h1>
+            <p class="page-subtitle">创建新的系统账号</p>
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="card-body">
+            <form method="POST">
+                <div class="form-group">
+                    <label class="form-label">用户名 <span style="color: var(--danger);">*</span></label>
+                    <input type="text" name="username" class="form-control" placeholder="请输入用户名" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">姓名 <span style="color: var(--danger);">*</span></label>
+                    <input type="text" name="name" class="form-control" placeholder="请输入姓名" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">密码 <span style="color: var(--danger);">*</span></label>
+                    <input type="password" name="password" class="form-control" placeholder="请输入密码" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">角色 <span style="color: var(--danger);">*</span></label>
+                    <select name="role" class="form-control" required>
+                        <option value="">请选择角色</option>
+                        {% for role in roles %}
+                        <option value="{{ role.value }}">{{ role_names[role] }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div style="display: flex; gap: 12px; margin-top: 2rem;">
+                    <button type="submit" class="btn btn-primary">创建用户</button>
+                    <a href="{{ url_for('admin.users') }}" class="btn btn-secondary">取消</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

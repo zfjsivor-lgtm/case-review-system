@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}新建需求 - 用例评审系统{% endblock %}
+
+{% block content %}
+<div class="main-content" style="max-width: 600px;">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">新建需求</h1>
+            <p class="page-subtitle">创建新的评审需求</p>
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="card-body">
+            <form method="POST">
+                <div class="form-group">
+                    <label class="form-label">版本号 <span style="color: var(--danger);">*</span></label>
+                    <select name="version_id" class="form-control" required>
+                        <option value="">请选择版本</option>
+                        {% for version in versions %}
+                        <option value="{{ version.id }}">{{ version.name }}</option>
+                        {% endfor %}
+                    </select>
+                    {% if not versions %}
+                    <p style="margin-top: 8px; color: var(--warning); font-size: 0.85rem;">
+                        ⚠️ 暂无版本，请先联系管理员创建版本
+                    </p>
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">需求名称 <span style="color: var(--danger);">*</span></label>
+                    <input type="text" name="name" class="form-control" placeholder="请输入需求名称" required>
+                </div>
+                
+                <div style="display: flex; gap: 12px; margin-top: 2rem;">
+                    <button type="submit" class="btn btn-primary" {{ 'disabled' if not versions else '' }}>创建需求</button>
+                    <a href="{{ url_for('main.index') }}" class="btn btn-secondary">取消</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,228 @@
+{% extends "base.html" %}
+
+{% block title %}{{ requirement.name }} - 用例评审{% endblock %}
+
+{% block content %}
+<div class="main-content">
+    <!-- 返回按钮和标题 -->
+    <div style="margin-bottom: 1.5rem;">
+        <a href="{{ url_for('main.index') }}" style="color: var(--gray-500); text-decoration: none; font-size: 0.9rem;">
+            ← 返回列表
+        </a>
+    </div>
+    
+    <div class="page-header">
+        <div>
+            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 8px;">
+                <span class="badge" style="background: var(--primary); color: white;">{{ requirement.version.name }}</span>
+                <span class="badge badge-{{ requirement.status.value }}">{{ requirement.status_name }}</span>
+            </div>
+            <h1 class="page-title">{{ requirement.name }}</h1>
+            <p class="page-subtitle">
+                创建人: {{ requirement.creator.name }} | 
+                创建时间: {{ requirement.created_at.strftime('%Y-%m-%d %H:%M') }}
+            </p>
+        </div>
+        
+        <div style="display: flex; gap: 12px;">
+            {% if current_user.can_edit_review_status() %}
+            <form method="POST" action="{{ url_for('review.update_status', req_id=requirement.id) }}" style="display: flex; gap: 8px;">
+                <select name="status" class="form-control" style="width: auto;">
+                    <option value="reviewing" {{ 'selected' if requirement.status.value == 'reviewing' else '' }}>评审中</option>
+                    <option value="finished" {{ 'selected' if requirement.status.value == 'finished' else '' }}>评审结束</option>
+                </select>
+                <button type="submit" class="btn btn-secondary btn-sm">更新状态</button>
+            </form>
+            {% endif %}
+            
+            {% if current_user.can_create_requirement() %}
+            <form method="POST" action="{{ url_for('review.delete_requirement', req_id=requirement.id) }}" 
+                  onsubmit="return confirm('确定要删除此需求吗？所有评审意见也会被删除。');">
+                <button type="submit" class="btn btn-danger btn-sm">删除需求</button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 2rem;">
+        <!-- 用例文件卡片 -->
+        <div class="card">
+            <div class="card-header">
+                <span>📄 用例文件</span>
+            </div>
+            <div class="card-body">
+                {% if requirement.case_file %}
+                <div style="display: flex; align-items: center; justify-content: space-between; padding: 1rem; background: var(--gray-50); border-radius: var(--radius-sm);">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <span style="font-size: 2rem;">📋</span>
+                        <div>
+                            <div style="font-weight: 500;">{{ requirement.case_filename or requirement.case_file }}</div>
+                            <div style="font-size: 0.85rem; color: var(--gray-500);">已上传</div>
+                        </div>
+                    </div>
+                    <a href="{{ url_for('review.download_case', req_id=requirement.id) }}" class="btn btn-primary btn-sm">
+                        ⬇️ 下载
+                    </a>
+                </div>
+                {% else %}
+                <div style="text-align: center; padding: 2rem; color: var(--gray-500);">
+                    <div style="font-size: 3rem; margin-bottom: 1rem;">📭</div>
+                    <p>暂未上传用例文件</p>
+                </div>
+                {% endif %}
+                
+                {% if current_user.can_upload_case() %}
+                <form method="POST" action="{{ url_for('review.upload_case', req_id=requirement.id) }}" 
+                      enctype="multipart/form-data" style="margin-top: 1rem;">
+                    <label class="file-upload">
+                        <input type="file" name="file" accept=".xlsx,.xls,.csv,.doc,.docx,.pdf" 
+                               onchange="this.form.submit()">
+                        <div class="icon">📤</div>
+                        <p>点击上传用例文件</p>
+                        <span class="hint">支持 Excel、Word、PDF 格式</span>
+                    </label>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- 评审统计卡片 -->
+        <div class="card">
+            <div class="card-header">
+                <span>📊 评审统计</span>
+            </div>
+            <div class="card-body">
+                {% set critical_count = opinions | selectattr('level.value', 'equalto', 'critical') | list | length %}
+                {% set normal_count = opinions | selectattr('level.value', 'equalto', 'normal') | list | length %}
+                {% set optimize_count = opinions | selectattr('level.value', 'equalto', 'optimize') | list | length %}
+                {% set adopted_count = opinions | selectattr('adopt_status.value', 'equalto', 'adopted') | list | length %}
+                
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem;">
+                    <div style="padding: 1rem; background: rgba(239, 68, 68, 0.1); border-radius: var(--radius-sm); text-align: center;">
+                        <div style="font-size: 1.75rem; font-weight: 700; color: var(--danger);">{{ critical_count }}</div>
+                        <div style="font-size: 0.85rem; color: var(--gray-600);">严重问题</div>
+                    </div>
+                    <div style="padding: 1rem; background: rgba(245, 158, 11, 0.1); border-radius: var(--radius-sm); text-align: center;">
+                        <div style="font-size: 1.75rem; font-weight: 700; color: var(--warning);">{{ normal_count }}</div>
+                        <div style="font-size: 0.85rem; color: var(--gray-600);">一般问题</div>
+                    </div>
+                    <div style="padding: 1rem; background: rgba(14, 165, 233, 0.1); border-radius: var(--radius-sm); text-align: center;">
+                        <div style="font-size: 1.75rem; font-weight: 700; color: var(--secondary);">{{ optimize_count }}</div>
+                        <div style="font-size: 0.85rem; color: var(--gray-600);">优化建议</div>
+                    </div>
+                    <div style="padding: 1rem; background: rgba(16, 185, 129, 0.1); border-radius: var(--radius-sm); text-align: center;">
+                        <div style="font-size: 1.75rem; font-weight: 700; color: var(--success);">{{ adopted_count }}</div>
+                        <div style="font-size: 0.85rem; color: var(--gray-600);">已采纳</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 评审意见表 -->
+    <div class="card">
+        <div class="card-header">
+            <span>💬 评审意见 ({{ opinions | length }})</span>
+        </div>
+        
+        <!-- 添加意见表单 -->
+        {% if requirement.is_reviewing %}
+        <div style="padding: 1.5rem; background: var(--gray-50); border-bottom: 1px solid var(--gray-200);">
+            <form method="POST" action="{{ url_for('review.create_opinion', req_id=requirement.id) }}">
+                <div style="display: grid; grid-template-columns: 1fr auto auto; gap: 12px; align-items: end;">
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label class="form-label">意见描述</label>
+                        <input type="text" name="description" class="form-control" placeholder="请输入评审意见" required>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label class="form-label">意见等级</label>
+                        <select name="level" class="form-control" required>
+                            <option value="critical">严重</option>
+                            <option value="normal" selected>一般</option>
+                            <option value="optimize">优化</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">提交意见</button>
+                </div>
+            </form>
+        </div>
+        {% endif %}
+        
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 60px;">序号</th>
+                        <th>意见描述</th>
+                        <th style="width: 100px;">意见等级</th>
+                        <th style="width: 100px;">提出人</th>
+                        <th style="width: 100px;">是否采纳</th>
+                        <th style="width: 150px;">采纳备注</th>
+                        <th style="width: 150px;">提交时间</th>
+                        {% if current_user.can_edit_adopt_status() %}
+                        <th style="width: 180px;">操作</th>
+                        {% endif %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if opinions %}
+                    {% for opinion in opinions %}
+                    <tr>
+                        <td style="text-align: center; font-weight: 600; color: var(--gray-500);">
+                            {{ loop.index }}
+                        </td>
+                        <td>{{ opinion.description }}</td>
+                        <td>
+                            <span class="badge badge-{{ opinion.level.value }}">
+                                {{ opinion.level_name }}
+                            </span>
+                        </td>
+                        <td>{{ opinion.author.name }}</td>
+                        <td>
+                            <span class="badge badge-{{ opinion.adopt_status.value }}">
+                                {{ opinion.adopt_status_name }}
+                            </span>
+                        </td>
+                        <td style="color: var(--gray-600); font-size: 0.9rem;">
+                            {{ opinion.adopt_remark or '-' }}
+                        </td>
+                        <td style="color: var(--gray-500); font-size: 0.85rem;">
+                            {{ opinion.created_at.strftime('%Y-%m-%d %H:%M') }}
+                        </td>
+                        {% if current_user.can_edit_adopt_status() %}
+                        <td>
+                            <form method="POST" action="{{ url_for('review.update_adopt_status', opinion_id=opinion.id) }}" 
+                                  style="display: flex; gap: 6px; flex-wrap: wrap;">
+                                <select name="adopt_status" class="form-control" style="width: auto; padding: 4px 8px; font-size: 0.8rem;">
+                                    <option value="pending" {{ 'selected' if opinion.adopt_status.value == 'pending' else '' }}>待定</option>
+                                    <option value="adopted" {{ 'selected' if opinion.adopt_status.value == 'adopted' else '' }}>采纳</option>
+                                    <option value="rejected" {{ 'selected' if opinion.adopt_status.value == 'rejected' else '' }}>不采纳</option>
+                                    <option value="duplicate" {{ 'selected' if opinion.adopt_status.value == 'duplicate' else '' }}>重复</option>
+                                </select>
+                                <input type="text" name="adopt_remark" class="form-control" 
+                                       style="width: 80px; padding: 4px 8px; font-size: 0.8rem;" 
+                                       placeholder="备注" value="{{ opinion.adopt_remark or '' }}">
+                                <button type="submit" class="btn btn-secondary btn-sm" style="padding: 4px 8px;">保存</button>
+                            </form>
+                        </td>
+                        {% endif %}
+                    </tr>
+                    {% endfor %}
+                    {% else %}
+                    <tr>
+                        <td colspan="{{ 8 if current_user.can_edit_adopt_status() else 7 }}">
+                            <div class="empty-state" style="padding: 3rem;">
+                                <div class="icon">💭</div>
+                                <h3>暂无评审意见</h3>
+                                <p>{{ '在上方输入框提交评审意见' if requirement.is_reviewing else '评审已结束' }}</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

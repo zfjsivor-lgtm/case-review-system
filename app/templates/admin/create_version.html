@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}添加版本 - 用例评审系统{% endblock %}
+
+{% block content %}
+<div class="main-content" style="max-width: 600px;">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">添加版本</h1>
+            <p class="page-subtitle">创建新的产品版本号</p>
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="card-body">
+            <form method="POST">
+                <div class="form-group">
+                    <label class="form-label">版本号 <span style="color: var(--danger);">*</span></label>
+                    <input type="text" name="name" class="form-control" placeholder="例如：v1.0.0" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">描述</label>
+                    <textarea name="description" class="form-control" placeholder="版本描述（可选）" rows="3"></textarea>
+                </div>
+                
+                <div style="display: flex; gap: 12px; margin-top: 2rem;">
+                    <button type="submit" class="btn btn-primary">创建版本</button>
+                    <a href="{{ url_for('admin.versions') }}" class="btn btn-secondary">取消</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

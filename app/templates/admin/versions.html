@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}版本管理 - 用例评审系统{% endblock %}
+
+{% block content %}
+<div class="main-content">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">版本管理</h1>
+            <p class="page-subtitle">管理产品版本号</p>
+        </div>
+        <a href="{{ url_for('admin.create_version') }}" class="btn btn-primary">
+            ➕ 添加版本
+        </a>
+    </div>
+    
+    <div class="card">
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>版本号</th>
+                        <th>描述</th>
+                        <th>需求数量</th>
+                        <th>创建时间</th>
+                        <th>创建人</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if versions %}
+                    {% for version in versions %}
+                    <tr>
+                        <td>
+                            <span style="font-weight: 600; color: var(--primary);">{{ version.name }}</span>
+                        </td>
+                        <td style="color: var(--gray-600);">{{ version.description or '-' }}</td>
+                        <td>
+                            <span class="badge" style="background: var(--gray-100); color: var(--gray-700);">
+                                {{ version.requirements.count() }} 个需求
+                            </span>
+                        </td>
+                        <td style="color: var(--gray-500); font-size: 0.9rem;">
+                            {{ version.created_at.strftime('%Y-%m-%d %H:%M') }}
+                        </td>
+                        <td style="color: var(--gray-500);">
+                            {{ version.created_by.name if version.created_by else '-' }}
+                        </td>
+                        <td>
+                            {% if version.requirements.count() == 0 %}
+                            <form method="POST" action="{{ url_for('admin.delete_version', version_id=version.id) }}" 
+                                  style="display: inline;" onsubmit="return confirm('确定要删除版本 {{ version.name }} 吗？');">
+                                <button type="submit" class="btn btn-danger btn-sm">删除</button>
+                            </form>
+                            {% else %}
+                            <span style="color: var(--gray-400); font-size: 0.85rem;">有需求无法删除</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    {% else %}
+                    <tr>
+                        <td colspan="6">
+                            <div class="empty-state">
+                                <div class="icon">📦</div>
+                                <h3>暂无版本</h3>
+                                <p>点击右上角"添加版本"按钮创建第一个版本</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

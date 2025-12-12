@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+
+{% block title %}积分统计 - 用例评审系统{% endblock %}
+
+{% block content %}
+<div class="main-content">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">评审积分统计</h1>
+            <p class="page-subtitle">按月统计评审人得分排行榜</p>
+        </div>
+    </div>
+    
+    <!-- 时间筛选 -->
+    <form method="GET" class="filters">
+        <select name="year" class="form-control" onchange="this.form.submit()">
+            {% for y in years %}
+            <option value="{{ y }}" {{ 'selected' if y == year else '' }}>{{ y }}年</option>
+            {% endfor %}
+        </select>
+        
+        <select name="month" class="form-control" onchange="this.form.submit()">
+            {% for m in months %}
+            <option value="{{ m }}" {{ 'selected' if m == month else '' }}>{{ m }}月</option>
+            {% endfor %}
+        </select>
+    </form>
+    
+    <!-- 统计卡片 -->
+    <div class="stats-grid">
+        <div class="stat-card" style="border-left: 4px solid var(--danger);">
+            <div class="stat-value">{{ stats | sum(attribute='critical') }}</div>
+            <div class="stat-label">严重问题 ({{ stats | sum(attribute='critical') * 3 }}分)</div>
+        </div>
+        <div class="stat-card" style="border-left: 4px solid var(--warning);">
+            <div class="stat-value">{{ stats | sum(attribute='normal') }}</div>
+            <div class="stat-label">一般问题 ({{ stats | sum(attribute='normal') * 2 }}分)</div>
+        </div>
+        <div class="stat-card" style="border-left: 4px solid var(--secondary);">
+            <div class="stat-value">{{ stats | sum(attribute='optimize') }}</div>
+            <div class="stat-label">优化建议 ({{ stats | sum(attribute='optimize') }}分)</div>
+        </div>
+        <div class="stat-card" style="border-left: 4px solid var(--success);">
+            <div class="stat-value">{{ stats | sum(attribute='total_score') }}</div>
+            <div class="stat-label">本月总积分</div>
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="card-header">
+            <span>🏆 {{ year }}年{{ month }}月 积分排行榜</span>
+            <span style="font-size: 0.85rem; color: var(--gray-500);">
+                积分规则：严重 3分 | 一般 2分 | 优化 1分
+            </span>
+        </div>
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 80px;">排名</th>
+                        <th>评审人</th>
+                        <th style="text-align: center;">严重 (3分)</th>
+                        <th style="text-align: center;">一般 (2分)</th>
+                        <th style="text-align: center;">优化 (1分)</th>
+                        <th style="text-align: center;">总积分</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if stats %}
+                    {% for stat in stats %}
+                    <tr>
+                        <td>
+                            {% if stat.rank == 1 %}
+                            <span class="rank-badge rank-1">🥇</span>
+                            {% elif stat.rank == 2 %}
+                            <span class="rank-badge rank-2">🥈</span>
+                            {% elif stat.rank == 3 %}
+                            <span class="rank-badge rank-3">🥉</span>
+                            {% else %}
+                            <span class="rank-badge rank-default">{{ stat.rank }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <span style="width: 36px; height: 36px; background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 600;">
+                                    {{ stat.user.name[0] }}
+                                </span>
+                                <div>
+                                    <div style="font-weight: 600;">{{ stat.user.name }}</div>
+                                    <div style="font-size: 0.8rem; color: var(--gray-500);">{{ stat.user.role_name }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td style="text-align: center;">
+                            {% if stat.critical > 0 %}
+                            <span class="badge badge-critical">{{ stat.critical }}</span>
+                            {% else %}
+                            <span style="color: var(--gray-400);">-</span>
+                            {% endif %}
+                        </td>
+                        <td style="text-align: center;">
+                            {% if stat.normal > 0 %}
+                            <span class="badge badge-normal">{{ stat.normal }}</span>
+                            {% else %}
+                            <span style="color: var(--gray-400);">-</span>
+                            {% endif %}
+                        </td>
+                        <td style="text-align: center;">
+                            {% if stat.optimize > 0 %}
+                            <span class="badge badge-optimize">{{ stat.optimize }}</span>
+                            {% else %}
+                            <span style="color: var(--gray-400);">-</span>
+                            {% endif %}
+                        </td>
+                        <td style="text-align: center;">
+                            <span style="font-size: 1.25rem; font-weight: 700; color: var(--primary);">
+                                {{ stat.total_score }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    {% else %}
+                    <tr>
+                        <td colspan="6">
+                            <div class="empty-state">
+                                <div class="icon">📊</div>
+                                <h3>暂无数据</h3>
+                                <p>该月份暂无被采纳的评审意见</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
